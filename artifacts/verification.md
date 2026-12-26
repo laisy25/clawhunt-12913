@@ -1,7 +1,7 @@
 # Verification record
 
 - Order: ClawHunt #12913 / task item #03902
-- Run date: 2026-12-24 (Asia/Shanghai)
+- Run date: 2026-12-26 (final tree; initial clean run 2026-12-24)
 - Host: Windows, PowerShell 7 (`pwsh`)
 - Node: v24.14.0
 - npm: 11.9.0
@@ -14,26 +14,36 @@ The version tested here was installed after removing the existing `solution/node
 
 ```powershell
 cd solution
-npm ci --no-audit --no-fund   # added 20 packages in 45s
-npm test                      # exit 0
+npm ci --no-audit --no-fund   # added 20 packages in 6s
+npm test                      # exit 0 (11/11)
 npm run build                 # exit 0
-npm run test:e2e              # exit 0
+npm run test:e2e              # exit 0 (11/11)
 ```
 
-Raw outputs:
+Captured outputs (normalized to UTF-8; line endings LF; no ANSI formatting retained):
 
 - `npm-ci.txt`
 - `unit-tests.txt`
 - `build.txt`
 - `e2e-tests.txt`
+- `node20-unit-tests.txt`
+- `node20-build.txt`
+
+## Final-tree and remote checks (2026-12-26)
+
+- **Final working tree (Node 24.14.0 + Chrome 159):** `npm ci` 20 packages (6s); `npm test` 11/11; `npm run build` success; `npm run test:e2e` 11/11 (26.0s).
+- **Declared minimum Node 20.19.0:** `node --test tests/data.test.js` 11/11; Vite production build success. This directly exercises the test script now used by `package.json` and checks that the minimum engine can build.
+- **Published remote history:** commit `6466288483c54c8c48044b0efed9b89abb95579d` was cloned from the public GitHub URL and re-ran the suite: `npm ci` 20 packages, 11/11 unit, build success, 11/11 E2E (26.7s). The final delivery commit adds only the portable test invocation, documentation corrections and this verification record; functional source and inputs are byte-identical, and the final tree was re-tested as above. The delivery note reports the final commit's remote-clone run.
 
 ## Results
 
 | Check | Result |
 | --- | --- |
-| Data/unit tests (`node --test tests/*.test.js`) | **11/11 passed** |
-| Production build (`vite build`) | **success**, JS 642.78 kB (160.85 kB gzip), CSS 18.11 kB |
-| Browser E2E (`playwright test`, Chrome) | **11/11 passed** in 1.6 min |
+| Data/unit tests (`npm test`, Node 24.14.0) | **11/11 passed** |
+| Production build (`vite build`, Node 24.14.0) | **success**, JS 642.78 kB (160.85 kB gzip), CSS 18.11 kB |
+| Browser E2E (`playwright test`, Chrome 159) | **11/11 passed** in 26.0s |
+| Node 20.19.0 unit run (`node --test tests/data.test.js`) | **11/11 passed** |
+| Node 20.19.0 production build | **success** |
 | Page errors / external requests in default load | none (asserted in E2E test 1) |
 | Dev server workflow | `vite --host 127.0.0.1 --port 4391` served the page; rendered title, default KPI 9,150.2, 96 table rows, 4 store labels, no console/page errors |
 | 390 × 844 horizontal overflow | none (`scrollWidth <= innerWidth`, test 8) |

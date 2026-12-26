@@ -55,4 +55,4 @@ token 是参考实现的取值；参考图是视觉方向，不强制使用同�
 
 ## 需要外部提供的条件
 
-没有。本题不需要账号、接口、真实数据、外部图片、字体、支付、资质或客户授权材料。唯一运行条件是 Node.js 与支持 WebGL 的桌面浏览器；浏览器依赖在 `solution/` 的 `npm install` 中安装。
+没有。本题不需要账号、接口、真实数据、外部图片、字体、支付、资质或客户授权材料。唯一运行条件是 Node.js 与支持 WebGL 的桌面浏览器；`npm ci` 会安装 Playwright 包，但不会自动下载浏览器。本机验证使用已安装的 Chrome，E2E 也可在 `npx playwright install chromium` 后以 `PW_CHANNEL=chromium` 运行。

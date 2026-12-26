@@ -56,7 +56,9 @@ npm run test:e2e # 11 项，自动 build/preview + Chrome
 
 - **11/11** 数据/口径单元测试通过。
 - **11/11** Chrome 端到端测试通过（默认值、四维联动、轨道与重置、悬停/点击、回放、窄屏、键盘、阈值等值、无 WebGL）。
+- 在声明的最低版本 **Node 20.19.0** 上：单元测试 11/11、Vite 生产构建成功；E2E 在 Node 24.14.0 + Chrome 159 通过。
 - 构建成功；页面默认加载未出现 pageerror（断言）且没有外部请求（断言）。
+- 公开仓库的最终提交已重新 clone 并复跑（结果见交付说明与 `artifacts/verification.md`）。
 - 详细环境、命令、期望值及未覆盖项：见 [`artifacts/verification.md`](artifacts/verification.md)。
 
 ## 关键数字

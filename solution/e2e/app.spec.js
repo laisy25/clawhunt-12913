@@ -26,7 +26,7 @@ async function setRange(page, value) {
   }, value);
 }
 
-test("latest day loads with the 3D scene and exact default KPIs", async ({ page }) => {
+test("latest day loads with the 3D scene and exact default KPIs", async ({ page }, testInfo) => {
   const errors = [];
   const externalRequests = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -65,7 +65,7 @@ test("latest day loads with the 3D scene and exact default KPIs", async ({ page 
     return Boolean(context);
   });
   expect(webgl).toBe(true);
-  await page.screenshot({ path: "../artifacts/e2e-initial.png" });
+  await page.screenshot({ path: testInfo.outputPath("e2e-initial.png") });
   expect(errors).toEqual([]);
   expect(externalRequests).toEqual([]);
 });
