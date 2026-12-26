@@ -1,0 +1,45 @@
+{
+  "name": "beiyu-cold-chain-ops-dark",
+  "description": "Visual tokens for the fictional Beiyu Port cold-chain energy observatory. Use as color, type and spacing guidance; the reference frame is a visual target, not a pixel-perfect comp.",
+  "canvas": {
+    "background": "#06121c",
+    "stageInnerGlow": "#1c5e6c",
+    "panel": "#071520",
+    "border": "rgba(171, 216, 226, 0.13)",
+    "borderStrong": "rgba(171, 216, 226, 0.25)"
+  },
+  "text": {
+    "primary": "#eaf6f5",
+    "secondary": "#849eae",
+    "tertiary": "#5e7888"
+  },
+  "semantic": {
+    "interactive": "#76e2d6",
+    "threshold": "#ffb562",
+    "alert": "#ff7863"
+  },
+  "storeSeries": {
+    "N1": "#35c9b4",
+    "N2": "#79c6ff",
+    "S1": "#c067e6",
+    "S2": "#b8c9bf"
+  },
+  "typography": {
+    "sans": "Aptos, Segoe UI, Microsoft YaHei, Noto Sans SC, sans-serif",
+    "mono": "Cascadia Code, SFMono-Regular, Consolas, Liberation Mono, monospace",
+    "numericStyle": "tabular, with 1 decimal for energy/CO2/load and 2 decimals for unit energy"
+  },
+  "layout": {
+    "targetViewport": "1440 x 900",
+    "headerHeightPx": 76,
+    "panelWidthPx": 392,
+    "stagePaddingPx": 24,
+    "radiusPx": 8,
+    "barWidthPxWorld": 0.58,
+    "barDepthPxWorld": 0.78
+  },
+  "motion": {
+    "dayPlaybackIntervalMs": 1500,
+    "reducedMotion": "Respect prefers-reduced-motion; playback is opt-in and stops on pause."
+  }
+}

@@ -1,0 +1,13 @@
+# Dependencies and build output
+solution/node_modules/
+solution/dist/
+solution/.vite/
+
+# Test-run scratch output (screenshots/logs are intentionally kept in artifacts/)
+artifacts/playwright-report/
+artifacts/playwright-results/
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+*.swp

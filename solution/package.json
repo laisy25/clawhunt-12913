@@ -1,0 +1,25 @@
+{
+  "name": "beiyu-cold-chain-energy-atlas",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Reference solution for the Beiyu Port cold-chain energy 3D task (#12913).",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "node --test tests/*.test.js",
+    "test:e2e": "playwright test",
+    "verify": "npm run test && npm run build"
+  },
+  "dependencies": {
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "vite": "8.4.5"
+  }
+}

@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#06121c" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <meta
+      name="description"
+      content="北屿港冷链园区三维能耗沙盘：4 座冷库、7 天、24 小时的交互式能耗观察。合成数据，仅用于视觉编程任务。"
+    />
+    <title>北屿港 · 冷链能耗沙盘</title>
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true"></div>
+          <div class="brand-copy">
+            <p class="brand-kicker">NORTH ISLE PORT / ENERGY OBSERVATORY</p>
+            <h1>北屿港 · 冷链能耗沙盘</h1>
+          </div>
+        </div>
+        <div class="topbar-meta">
+          <span class="status-pill"><i aria-hidden="true"></i>合成演示数据</span>
+          <span class="meta-block">
+            <span>OBSERVATION WINDOW</span>
+            <b>2026.03.02 — 03.08</b>
+          </span>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="stage" id="stage" aria-labelledby="stage-title">
+          <div id="scene" class="scene" role="group" aria-label="三维能耗柱状场景，可拖动旋转和缩放">
+            <div id="scene-error" class="scene-error" hidden>
+              <strong>三维场景未能初始化</strong>
+              <span>请启用浏览器 WebGL，或使用支持 WebGL 2 的桌面浏览器。数据控制与明细表仍可使用。</span>
+            </div>
+          </div>
+
+          <div class="stage-heading">
+            <p class="eyebrow">3D ENERGY TERRAIN</p>
+            <h2 id="stage-title"><span id="stage-date">2026.03.08</span><span id="stage-weekday">周日</span></h2>
+            <p class="stage-sub">4 座冷库 / 24 小时 / 合成运行数据</p>
+          </div>
+
+          <div class="stage-tools">
+            <button id="reset-view" class="icon-button" type="button" aria-label="重置三维视角">
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M3.5 7.5A6.7 6.7 0 1 1 3.3 12" />
+                <path d="M3 3.7v4h4" />
+              </svg>
+              <span>重置视角</span>
+            </button>
+            <div class="legend" aria-label="图例">
+              <span class="legend-item"><i style="--dot: #35c9b4"></i>N1</span>
+              <span class="legend-item"><i style="--dot: #79c6ff"></i>N2</span>
+              <span class="legend-item"><i style="--dot: #c067e6"></i>S1</span>
+              <span class="legend-item"><i style="--dot: #b8c9bf"></i>S2</span>
+              <span class="legend-item legend-alert"><i></i>高于阈值</span>
+            </div>
+          </div>
+
+          <div class="kpi-strip" aria-label="当前视图指标">
+            <article class="kpi-card">
+              <div class="kpi-label">当前用电 <span id="kpi-scope" class="kpi-tag">全部冷库</span></div>
+              <div class="kpi-value"><strong id="kpi-energy">9,150.2</strong><span>kWh</span></div>
+              <div class="kpi-detail" id="kpi-energy-detail">96 个单元</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-label">碳排放</div>
+              <div class="kpi-value"><strong id="kpi-co2">5,225.1</strong><span>kgCO₂e</span></div>
+              <div class="kpi-detail">合成因子 0.571 kg/kWh</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-label">峰值时段 <span id="kpi-peak-metric" class="kpi-tag">用电量</span></div>
+              <div class="kpi-value kpi-value--small"><strong id="kpi-peak">N1 · 14:00</strong><span id="kpi-peak-value">160.2 kWh</span></div>
+              <div class="kpi-detail" id="kpi-peak-detail">2026-03-08</div>
+            </article>
+            <article class="kpi-card kpi-card--alert">
+              <div class="kpi-label">超阈值单元</div>
+              <div class="kpi-value"><strong id="kpi-exceed">1</strong><span>个</span></div>
+              <div class="kpi-detail" id="kpi-exceed-detail">用电量 &gt; 160 kWh</div>
+            </article>
+          </div>
+
+          <p class="stage-hint">拖动旋转 · 滚轮缩放 · 点击柱体聚焦冷库</p>
+          <div id="tooltip" class="tooltip" role="status" aria-live="off"></div>
+        </section>
+
+        <aside class="panel" aria-label="观察控制与数据明细">
+          <div class="panel-heading">
+            <p class="eyebrow">CONTROL DECK</p>
+            <h2>观察控制</h2>
+            <p>固定量程按指标锁定，切换日期不改变柱高尺度。</p>
+          </div>
+
+          <section class="control-block" aria-labelledby="metric-label">
+            <div class="control-header">
+              <span id="metric-label" class="control-label">指标</span>
+              <span id="metric-note" class="control-note">量程 0—250 kWh</span>
+            </div>
+            <div id="metric-tabs" class="segmented" role="group" aria-label="选择展示指标"></div>
+          </section>
+
+          <section class="control-block" aria-labelledby="threshold-label">
+            <div class="control-header">
+              <label id="threshold-label" class="control-label" for="threshold">告警阈值</label>
+              <output id="threshold-out" class="control-output" for="threshold">160 kWh</output>
+            </div>
+            <input id="threshold" class="threshold-slider" type="range" />
+            <div class="range-ends"><span id="threshold-min">80</span><span id="threshold-max">240</span></div>
+            <p class="control-help">柱体高于此平面后以珊瑚色标记，统计与明细表使用严格大于。</p>
+          </section>
+
+          <section class="control-block" aria-labelledby="day-label">
+            <div class="control-header">
+              <span id="day-label" class="control-label">观测日</span>
+              <button id="play" class="play-button" type="button" aria-pressed="false">
+                <span id="play-icon" aria-hidden="true">▶</span>
+                <span id="play-label">逐日回放</span>
+              </button>
+            </div>
+            <div id="day-tabs" class="day-tabs" role="group" aria-label="选择观测日期"></div>
+          </section>
+
+          <section class="control-block" aria-labelledby="focus-label">
+            <div class="control-header">
+              <span id="focus-label" class="control-label">聚焦冷库</span>
+              <span id="focus-state" class="control-note">全部冷库</span>
+            </div>
+            <div id="store-chips" class="chips" role="group" aria-label="聚焦冷库"></div>
+          </section>
+
+          <details id="data-details" class="details">
+            <summary>
+              <span class="summary-title">数据明细</span>
+              <span id="row-count" class="summary-meta">96 行</span>
+              <span class="summary-chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="table-wrap">
+              <table class="data-table" aria-label="当前视图数据明细">
+                <thead>
+                  <tr>
+                    <th scope="col">冷库</th>
+                    <th scope="col">时段</th>
+                    <th scope="col" id="table-metric-head">用电量 (kWh)</th>
+                    <th scope="col">状态</th>
+                    <th scope="col">用电量 (kWh)</th>
+                  </tr>
+                </thead>
+                <tbody id="data-table-body"></tbody>
+              </table>
+            </div>
+          </details>
+
+          <section class="panel-foot">
+            <p class="eyebrow">DATA CONTRACT</p>
+            <p>
+              672 行 = 4 座冷库 × 7 天 × 24 小时。全部为固定种子生成的合成数据，不含真实生产记录、个人信息或凭证。
+            </p>
+            <p>
+              96 个柱体单元只代表当前观测日；逐日回放、聚焦与阈值只改变当前视图，不会改写输入 CSV。
+            </p>
+          </section>
+        </aside>
+      </main>
+
+      <div id="live" class="sr-only" aria-live="polite"></div>
+    </div>
+    <noscript>本作品需要 JavaScript 才能运行三维场景与数据交互。</noscript>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
