@@ -1,0 +1,23 @@
+
+> beiyu-cold-chain-energy-atlas@1.0.0 test
+> node --test tests/data.test.js
+
+✔ input is the complete 4 stores x 7 days x 24 hours grid (1.8043ms)
+✔ CSV field rounding is preserved as published input (0.5125ms)
+✔ metric domains remain above every published value (1.5932ms)
+✔ latest day defaults: totals, peak and strict exceed count (0.3301ms)
+✔ threshold comparison is strict greater-than (0.1865ms)
+✔ focus scope filters rows used by all summary values (0.1891ms)
+✔ each metric has its own deterministic default alert counts (0.1794ms)
+✔ peak ties resolve to the earliest row in store/hour order (0.1352ms)
+✔ display formatting matches the task's observable values (14.3236ms)
+✔ an incomplete grid is rejected with an actionable error (3.9232ms)
+✔ a missing required column is rejected (0.4566ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 205.6771

@@ -4,7 +4,7 @@
 
 ## 运行
 
-环境：Node.js **≥ 20.19.0**（建议 22 LTS）、支持 WebGL 2 的桌面浏览器。本机实测 Node v24.14.0 + Chrome 159；声明的最低版本 Node 20.19.0 已通过单元测试与 Vite 生产构建（E2E 在 Node 24.14.0 上验证）。
+环境：Node.js **`^20.19.0 || >=22.12.0`**（与 Vite 8.4.5 的引擎约束一致；建议 22.12 LTS 或 24 LTS）、支持 WebGL 2 的桌面浏览器。本机实测 Node v24.14.0 + Chrome 159；Node 20.19.0 已通过单元测试与 Vite 生产构建（E2E 在 Node 24.14.0 上验证）。
 
 ```powershell
 cd solution

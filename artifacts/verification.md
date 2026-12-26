@@ -3,7 +3,7 @@
 - Order: ClawHunt #12913 / task item #03902
 - Run date: 2026-12-26 (final tree; initial clean run 2026-12-24)
 - Host: Windows, PowerShell 7 (`pwsh`)
-- Node: v24.14.0
+- Node: v24.14.0 (browser/build runs) and v20.19.0 (lower-bound unit/build run)
 - npm: 11.9.0
 - Chrome: 159.0.8154.113 (headless via Playwright channel `chrome`)
 - Reference implementation: `solution/` with `three@0.188.0`, `vite@8.4.5`, `@playwright/test@1.66.1`
@@ -14,7 +14,7 @@ The version tested here was installed after removing the existing `solution/node
 
 ```powershell
 cd solution
-npm ci --no-audit --no-fund   # added 20 packages in 6s
+npm ci --no-audit --no-fund   # added 20 packages in 5s
 npm test                      # exit 0 (11/11)
 npm run build                 # exit 0
 npm run test:e2e              # exit 0 (11/11)
@@ -31,9 +31,12 @@ Captured outputs (normalized to UTF-8; line endings LF; no ANSI formatting retai
 
 ## Final-tree and remote checks (2026-12-26)
 
-- **Final working tree (Node 24.14.0 + Chrome 159):** `npm ci` 20 packages (6s); `npm test` 11/11; `npm run build` success; `npm run test:e2e` 11/11 (26.0s).
-- **Declared minimum Node 20.19.0:** `node --test tests/data.test.js` 11/11; Vite production build success. This directly exercises the test script now used by `package.json` and checks that the minimum engine can build.
-- **Published remote history:** commit `6466288483c54c8c48044b0efed9b89abb95579d` was cloned from the public GitHub URL and re-ran the suite: `npm ci` 20 packages, 11/11 unit, build success, 11/11 E2E (26.7s). The final delivery commit adds only the portable test invocation, documentation corrections and this verification record; functional source and inputs are byte-identical, and the final tree was re-tested as above. The delivery note reports the final commit's remote-clone run.
+- **Final working tree (Node 24.14.0 + Chrome 159):** `npm ci` 20 packages (5s); `npm test` 11/11; `npm run build` success (233ms); `npm run test:e2e` 11/11 (24.9s).
+- **Lower supported Node branch, 20.19.0** (`engines.node` is `^20.19.0 || >=22.12.0`, matching Vite 8.4.5): `node --test tests/data.test.js` 11/11; Vite production build success. This directly exercises the test script now used by `package.json` and checks that the lower engine branch can build.
+- **Published remote history:**
+  - `6466288483c54c8c48044b0efed9b89abb95579d` was cloned from the public GitHub URL and re-ran the suite: `npm ci` 20 packages, 11/11 unit, build success, 11/11 E2E (26.7s).
+  - `7f9564373134edfefa9c3470c04cae7b98eed9d6` was cloned and re-ran the same suite: 11/11 unit, build success, 11/11 E2E (24.8s), plus Node 20.19.0 unit/build. Raw logs are archived in `artifacts/remote-clone-7f9564/`.
+  - The delivery HEAD adds only the Vite-aligned Node engine constraint, documentation, and the archived remote logs; functional source and inputs are unchanged. The final tree was re-tested as above. Time differences (for example E2E 26.0s vs 24.8s) are independent runs with the same 11/11 test results, not different results.
 
 ## Results
 
@@ -41,7 +44,7 @@ Captured outputs (normalized to UTF-8; line endings LF; no ANSI formatting retai
 | --- | --- |
 | Data/unit tests (`npm test`, Node 24.14.0) | **11/11 passed** |
 | Production build (`vite build`, Node 24.14.0) | **success**, JS 642.78 kB (160.85 kB gzip), CSS 18.11 kB |
-| Browser E2E (`playwright test`, Chrome 159) | **11/11 passed** in 26.0s |
+| Browser E2E (`playwright test`, Chrome 159) | **11/11 passed** in 24.9s |
 | Node 20.19.0 unit run (`node --test tests/data.test.js`) | **11/11 passed** |
 | Node 20.19.0 production build | **success** |
 | Page errors / external requests in default load | none (asserted in E2E test 1) |

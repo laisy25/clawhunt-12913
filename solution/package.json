@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Reference solution for the Beiyu Port cold-chain energy 3D task (#12913).",
   "engines": {
-    "node": ">=20.19.0"
+    "node": "^20.19.0 || >=22.12.0"
   },
   "scripts": {
     "dev": "vite --host 127.0.0.1",

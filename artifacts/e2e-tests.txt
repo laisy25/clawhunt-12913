@@ -2,7 +2,7 @@
 > beiyu-cold-chain-energy-atlas@1.0.0 test:e2e
 > playwright test
 
-node.exe : [WebServer] (node:82964) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+node.exe : [WebServer] (node:81128) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 所在位置 行:1 字符: 1
 + & "D:\nodejs/node.exe" "D:\nodejs/node_modules/npm/bin/npm-cli.js" ru ...
 + ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -10,31 +10,31 @@ node.exe : [WebServer] (node:82964) Warning: The 'NO_COLOR' env is ignored due t
     + FullyQualifiedErrorId : NativeCommandError
  
 [WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
-[WebServer] (node:76796) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (node:82628) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 [WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
-[WebServer] (node:69920) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (node:75800) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 [WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
-[WebServer] (node:86368) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (node:77480) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 [WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
-[WebServer] (node:75748) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (node:64960) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 [WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
-[WebServer] (node:70860) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (node:77636) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 [WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
 
 Running 11 tests using 1 worker
 
-(node:64688) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:6236) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
   ok  1 e2e\app.spec.js:29:1 › latest day loads with the 3D scene and exact default KPIs (2.5s)
   ok  2 e2e\app.spec.js:73:1 › day, metric, focus and threshold update KPIs, table and 3D view (1.7s)
-  ok  3 e2e\app.spec.js:123:1 › latest-day unit metric and threshold reset to its own default (852ms)
-  ok  4 e2e\app.spec.js:144:1 › data details exposes rows and marks threshold breaches (900ms)
+  ok  3 e2e\app.spec.js:123:1 › latest-day unit metric and threshold reset to its own default (889ms)
+  ok  4 e2e\app.spec.js:144:1 › data details exposes rows and marks threshold breaches (810ms)
   ok  5 e2e\app.spec.js:161:1 › orbit moves labels and reset returns to the saved camera (3.4s)
   ok  6 e2e\app.spec.js:188:1 › bar hover shows a tooltip and clicking the bar focuses its store (1.5s)
   ok  7 e2e\app.spec.js:206:1 › playback advances to next day, wraps, and can pause (4.4s)
   ok  8 e2e\app.spec.js:222:1 › narrow viewport has no horizontal overflow and keeps controls reachable (1.4s)
   ok  9 e2e\app.spec.js:253:1 › keyboard tab order reaches controls and slider/details keyboard actions work (1.7s)
-  ok 10 e2e\app.spec.js:315:1 › threshold equality is strict greater-than in the rendered table (926ms)
-  ok 11 e2e\app.spec.js:336:1 › WebGL failure keeps the data controls and KPI readable (630ms)
+  ok 10 e2e\app.spec.js:315:1 › threshold equality is strict greater-than in the rendered table (903ms)
+  ok 11 e2e\app.spec.js:336:1 › WebGL failure keeps the data controls and KPI readable (646ms)
 
-  11 passed (26.0s)
+  11 passed (24.9s)

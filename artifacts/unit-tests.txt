@@ -2,17 +2,17 @@
 > beiyu-cold-chain-energy-atlas@1.0.0 test
 > node --test tests/data.test.js
 
-✔ input is the complete 4 stores x 7 days x 24 hours grid (1.1661ms)
-✔ CSV field rounding is preserved as published input (0.2494ms)
-✔ metric domains remain above every published value (1.072ms)
-✔ latest day defaults: totals, peak and strict exceed count (0.2447ms)
-✔ threshold comparison is strict greater-than (0.148ms)
-✔ focus scope filters rows used by all summary values (0.1611ms)
-✔ each metric has its own deterministic default alert counts (0.1319ms)
-✔ peak ties resolve to the earliest row in store/hour order (0.0856ms)
-✔ display formatting matches the task's observable values (14.4814ms)
-✔ an incomplete grid is rejected with an actionable error (3.6854ms)
-✔ a missing required column is rejected (0.4893ms)
+✔ input is the complete 4 stores x 7 days x 24 hours grid (1.2946ms)
+✔ CSV field rounding is preserved as published input (0.249ms)
+✔ metric domains remain above every published value (1.3879ms)
+✔ latest day defaults: totals, peak and strict exceed count (0.3264ms)
+✔ threshold comparison is strict greater-than (0.1644ms)
+✔ focus scope filters rows used by all summary values (0.1556ms)
+✔ each metric has its own deterministic default alert counts (0.1503ms)
+✔ peak ties resolve to the earliest row in store/hour order (0.1296ms)
+✔ display formatting matches the task's observable values (13.3957ms)
+✔ an incomplete grid is rejected with an actionable error (3.6456ms)
+✔ a missing required column is rejected (0.4197ms)
 ℹ tests 11
 ℹ suites 0
 ℹ pass 11
@@ -20,4 +20,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 150.6645
+ℹ duration_ms 159.241
