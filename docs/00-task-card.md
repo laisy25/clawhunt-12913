@@ -46,6 +46,6 @@
 
 ## 证据
 
-- 单元测试：11 项，`node --test tests/*.test.js`；命令与结果留档在 [`../artifacts/`](../artifacts/)。
+- 单元测试：11 项，`npm test`；命令与结果留档在 [`../artifacts/`](../artifacts/)。
 - 浏览器测试：`npm run test:e2e`，11 项，含默认值、日期/指标/聚焦/阈值联动、轨道旋转与重置、悬停/点击柱体、回放、窄屏无横向溢出、键盘可达、阈值等值与无 WebGL 回退。
 - 实际验证记录在 [`../artifacts/verification.md`](../artifacts/verification.md)。

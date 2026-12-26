@@ -1,0 +1,14 @@
+
+> beiyu-cold-chain-energy-atlas@1.0.0 build
+> vite build
+
+vite v8.4.5 building client environment for production...
+transforming...
+✓ 12 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   8.61 kB │ gzip:   2.81 kB
+dist/assets/index-CkalaISQ.css   18.11 kB │ gzip:   4.76 kB
+dist/assets/index-D9YHiaZf.js   642.78 kB │ gzip: 160.85 kB
+
+✓ built in 283ms

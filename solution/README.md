@@ -36,7 +36,7 @@ $env:PW_CHANNEL = "chromium"     # PowerShell；bash 用 PW_CHANNEL=chromium
 npm run test:e2e
 ```
 
-默认端到端端口是 `4319`，可用 `E2E_PORT` 覆盖。测试会改写 `../artifacts/` 中的截图和报告。
+默认端到端端口是 `4319`，可用 `E2E_PORT` 覆盖。测试截图和报告写入被 `.gitignore` 忽略的 `../artifacts/playwright-results/` 与 `../artifacts/playwright-report/`，不会覆盖受版本控制的 `artifacts/e2e-initial.png`。
 
 ## 操作
 

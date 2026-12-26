@@ -36,7 +36,8 @@ Captured outputs (normalized to UTF-8; line endings LF; no ANSI formatting retai
 - **Published remote history:**
   - `6466288483c54c8c48044b0efed9b89abb95579d` was cloned from the public GitHub URL and re-ran the suite: `npm ci` 20 packages, 11/11 unit, build success, 11/11 E2E (26.7s).
   - `7f9564373134edfefa9c3470c04cae7b98eed9d6` was cloned and re-ran the same suite: 11/11 unit, build success, 11/11 E2E (24.8s), plus Node 20.19.0 unit/build. Raw logs are archived in `artifacts/remote-clone-7f9564/`.
-  - The delivery HEAD adds only the Vite-aligned Node engine constraint, documentation, and the archived remote logs; functional source and inputs are unchanged. The final tree was re-tested as above. Time differences (for example E2E 26.0s vs 24.8s) are independent runs with the same 11/11 test results, not different results.
+  - `899b88c72bc11f4198729b4cb54b98288f804c2c` was cloned and re-ran the same suite: 11/11 unit, build success, 11/11 E2E (24.5s), plus Node 20.19.0 unit/build. Raw logs are archived in `artifacts/remote-clone-899b88c/`.
+  - The final delivery HEAD after `899b88c` adds only documentation corrections and the archived `899b88c` logs; `solution/src/`, `solution/tests/`, `solution/e2e/`, the CSV and the reference image are unchanged. The final functional tree was tested as above. Time differences are independent runs with the same 11/11 test results, not different results.
 
 ## Results
 
