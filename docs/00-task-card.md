@@ -6,30 +6,34 @@
 | 场景/题型 | 数据可视化 3D / Visual Coding 3D 场景 |
 | 难度 | 中等 |
 | 交付形态 | 一个任务目录/仓库，含原始需求、输入素材、参考成品、验收 rubric |
-| 建议解题时长 | 4–6 小时（桌面浏览器、Node.js 环境；熟练者 3 小时左右） |
-| 场景性质 | 完全虚构；数据合成，不含真实生产数据、个人信息或凭证 |
-| 制作方式 | AI 编程代理制作；无真人设计师/工程师署名，也不是真实委托脱敏或真人从业者按真实项目制作。见 [`SOURCE-DISCLOSURE.md`](../SOURCE-DISCLOSURE.md) |
+| 建议解题时长 | 6–8 小时（桌面浏览器、Node.js 环境；熟练者 5 小时左右；含 v2 峰段分析） |
+| 场景性质 | 场景/数据为虚构+合成，不含真实生产数据、个人信息或凭证；v2 峰段分析使用真实公开项目的业务约束 |
+| 真实项目依据（v2） | 公开的 Lineage Logistics 2019 Better Buildings “Thermal Flywheeling” 展示材料（时段结构、需量费/能量费率区别、预冷移峰问题）；只使用事实，不使用其图片/代码/文案/生产数据，也不代表其委托或背书。见 [`07-real-source-basis.md`](07-real-source-basis.md) |
+| 制作方式 | AI 编程代理制作；无真人设计师/工程师署名，也不是真实客户委托。v2 有真实项目业务依据，但没有真人从业者署名。见 [`SOURCE-DISCLOSURE.md`](../SOURCE-DISCLOSURE.md) |
 | 目标语言 | 中文界面；代码和注释可中英混用 |
 
 ![参考帧](../inputs/reference/reference-frame.png)
 
+![峰段分析参考](../inputs/reference/reference-analysis.png)
+
 ## 一份交付里包含什么
 
-1. **原始需求** — 见 [`01-original-request.md`](01-original-request.md)，按三轮真实沟通展开：从三维总览，到指标/阈值/联动，再到可访问性与本地构建。
+1. **原始需求** — 见 [`01-original-request.md`](01-original-request.md)，前三轮是虚构委托沟通记录，并增加第 4 轮 v2 业务分析修订：峰段/平段/谷段电量、周末全谷、需量费边界和不可模拟的预冷问题。
 2. **输入素材** — 见 [`../inputs/`](../inputs/)：
-   - `brief.md`（给解题者的最终简报）
-   - `data/cold_chain_energy.csv` + `data/README.md`（672 行合成数据与口径）
-   - `reference/reference-frame.png` + `reference/README.md`（1440×900 视觉参考）
-   - `design-tokens.json`（配色、字号、布局 token）
+   - `brief.md`（给解题者的最终简报，含 v2 峰段分析）
+   - `data/cold_chain_energy.csv` + `data/README.md`（672 行合成数据与口径；v2 新增时段规则/自定义电价，不新增 CSV 列）
+   - `reference/reference-frame.png` + `reference/reference-analysis.png` + `reference/README.md`（1440×900 默认参考帧与峰段分析参考帧）
+   - `design-tokens.json`（配色、字号、布局 token、峰段颜色）
    - `tools/generate-data.mjs`（固定种子、可重跑的数据生成器）
-3. **参考成品** — 见 [`../solution/`](../solution/)：可运行的 Vite + Three.js 网页、构建说明、`README.md`、11 项数据/口径单元测试与 11 项浏览器端到端测试。
-4. **验收 rubric** — 见 [`04-rubric.md`](04-rubric.md)：视觉 5 项、功能 8 项、定量 8 项、运行/合规 4 项，每项都是“是/否”可判定条件；共 25 项。
+3. **参考成品** — 见 [`../solution/`](../solution/)：可运行的 Vite + Three.js 网页、构建说明、`README.md`、**14 项**数据/口径单元测试与 **12 项**浏览器端到端测试；含峰段轨道、全周对比对话框与需量费边界。
+4. **验收 rubric** — 见 [`04-rubric.md`](04-rubric.md)：原 25 项（视觉 5、功能 8、定量 8、运行/合规 4）完整保留，新增 5 项峰段分析，共 **30 项**；另设 8 项任务包交付闸门。每项都是“是/否”可判定条件。
 
 ## 难度从哪里来
 
 - **数据一致性**：日期、指标、阈值、聚焦范围四个维度同时影响 KPI、表格、柱高、柱色、阈值面、图例和悬停浮层；只做一个局部联动很容易出现旧值残留。
 - **3D 可读性**：4 行 × 24 根柱的默认视角要四行可辨；阈值不是“变色”而是可和柱高比较的空间平面；固定量程才能在切换日期时做纵向比较。
-- **实现与验证**：需要 WebGL 场景、相机控制、射线拾取、CSS2D 标签、滑杆 min/max/step 动态重绑定、回放定时器、回退无 WebGL 的提示，以及可复跑的数值断言。功能数量由真实运营问题产生，没有为了长度增加装饰页或无关模块。
+- **实现与验证**：需要 WebGL 场景、相机控制、射线拾取、CSS2D 标签、滑杆 min/max/step 动态重绑定、回放定时器、回退无 WebGL 的提示，以及可复跑的数值断言。
+- **v2 新增业务分析**：把工作日谷/平/峰边界、周末全谷、峰段占比、自定义分时电费、需量费（$/MW）与小时电量（kWh）不可混用、预冷移峰的不可模拟性，分别落实到需求、3D 时段轨道、模态对比表、工具提示/明细表、单测/E2E、参考图和 rubric；不是只给结论。功能数量由真实运营问题产生，没有为了长度增加装饰页或无关模块。
 
 ## 明确不做
 
@@ -46,6 +50,6 @@
 
 ## 证据
 
-- 单元测试：11 项，`npm test`；命令与结果留档在 [`../artifacts/`](../artifacts/)。
-- 浏览器测试：`npm run test:e2e`，11 项，含默认值、日期/指标/聚焦/阈值联动、轨道旋转与重置、悬停/点击柱体、回放、窄屏无横向溢出、键盘可达、阈值等值与无 WebGL 回退。
-- 实际验证记录在 [`../artifacts/verification.md`](../artifacts/verification.md)。
+- 单元测试：**14 项**，`npm test`；命令与结果留档在 [`../artifacts/`](../artifacts/)。
+- 浏览器测试：`npm run test:e2e`，**12 项**，含默认值、日期/指标/聚焦/阈值联动、轨道旋转与重置、悬停/点击柱体、回放、窄屏无横向溢出、键盘可达、阈值等值与无 WebGL 回退，以及 **v2 峰段分析对话框**。
+- 实际验证记录在 [`../artifacts/verification.md`](../artifacts/verification.md)；真实项目商业事实和页码见 [`07-real-source-basis.md`](07-real-source-basis.md)。

@@ -1,6 +1,6 @@
 {
   "name": "beiyu-cold-chain-energy-atlas",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "Reference solution for the Beiyu Port cold-chain energy 3D task (#12913).",

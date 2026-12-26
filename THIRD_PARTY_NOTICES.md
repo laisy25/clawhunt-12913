@@ -21,3 +21,7 @@ License texts retained in this package:
 No external font files are shipped; the UI uses system font stacks. Icons and the favicon are CSS/inline SVG original to this package. The synthetic dataset was produced by `inputs/tools/generate-data.mjs`; it is not sourced from any real port, operator, or third party.
 
 If you redistribute the built bundle, retain the three.js copyright and permission notice. If you modify the original content under CC BY 4.0, indicate the modification and retain attribution.
+
+## External factual reference (not redistributed)
+
+v2 cites business facts from Lineage Logistics (Alex Woolf, PhD), *Thermal Flywheeling*, 2019 Better Buildings Summit, U.S. DOE Better Buildings Solution Center. The presentation file is **not included** in this package and no images, logos, code, data, or verbatim prose from it are redistributed; only limited factual constraints are paraphrased with citation. See `docs/07-real-source-basis.md` for the URL, page references and reading-copy SHA-256. This citation does not imply affiliation with or endorsement by Lineage Logistics or the U.S. Department of Energy.

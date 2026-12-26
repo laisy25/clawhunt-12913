@@ -24,6 +24,30 @@
     "S1": "#c067e6",
     "S2": "#b8c9bf"
   },
+  "ratePeriods": {
+    "off": {
+      "label": "谷",
+      "color": "#4f7a70",
+      "window": "23:00–08:00"
+    },
+    "mid": {
+      "label": "平",
+      "color": "#b18a55",
+      "window": "08:00–12:00, 18:00–23:00"
+    },
+    "on": {
+      "label": "峰",
+      "color": "#cf607b",
+      "window": "12:00–18:00"
+    },
+    "weekendRule": "Saturday/Sunday all off-peak; no holidays in this seven-day window",
+    "illustrativeRatesUsdPerKwh": {
+      "off": 0.06,
+      "mid": 0.12,
+      "on": 0.24,
+      "note": "Custom task assumption; not a Lineage/DOE tariff and not a bill. Demand charges are intentionally not calculated from hourly kWh."
+    }
+  },
   "typography": {
     "sans": "Aptos, Segoe UI, Microsoft YaHei, Noto Sans SC, sans-serif",
     "mono": "Cascadia Code, SFMono-Regular, Consolas, Liberation Mono, monospace",

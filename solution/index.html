@@ -60,6 +60,12 @@
               <span class="legend-item"><i style="--dot: #b8c9bf"></i>S2</span>
               <span class="legend-item legend-alert"><i></i>高于阈值</span>
             </div>
+            <div class="period-legend" aria-label="时段图例">
+              <span class="period-pill"><i style="--period: #4f7a70"></i>谷</span>
+              <span class="period-pill"><i style="--period: #b18a55"></i>平</span>
+              <span class="period-pill"><i style="--period: #cf607b"></i>峰</span>
+              <span id="rate-daytype" class="rate-daytype">周末全谷</span>
+            </div>
           </div>
 
           <div class="kpi-strip" aria-label="当前视图指标">
@@ -133,6 +139,17 @@
             <div id="store-chips" class="chips" role="group" aria-label="聚焦冷库"></div>
           </section>
 
+          <section class="control-block peak-entry" aria-labelledby="peak-entry-label">
+            <div class="control-header">
+              <span id="peak-entry-label" class="control-label">峰段暴露（全周）</span>
+              <span id="peak-share-summary" class="control-note">全周峰段占比 —</span>
+            </div>
+            <p class="control-help">
+              工作日 12–18 时峰段、08–12 与 18–23 时平段、23–08 时谷段；周末全谷。只做峰段电量观察，不估算预冷或节能效果。
+            </p>
+            <button id="peak-open" class="analysis-button" type="button">查看分时对比</button>
+          </section>
+
           <details id="data-details" class="details">
             <summary>
               <span class="summary-title">数据明细</span>
@@ -144,7 +161,8 @@
                 <thead>
                   <tr>
                     <th scope="col">冷库</th>
-                    <th scope="col">时段</th>
+                    <th scope="col">时刻</th>
+                    <th scope="col">费率</th>
                     <th scope="col" id="table-metric-head">用电量 (kWh)</th>
                     <th scope="col">状态</th>
                     <th scope="col">用电量 (kWh)</th>
@@ -166,6 +184,71 @@
           </section>
         </aside>
       </main>
+
+      <dialog id="peak-dialog" class="peak-dialog" aria-labelledby="peak-title">
+        <div class="peak-dialog-inner">
+          <header class="peak-dialog-head">
+            <div>
+              <p class="eyebrow">RATE-WINDOW ANALYSIS</p>
+              <h2 id="peak-title">峰段电量与分时成本</h2>
+              <p id="peak-scope" class="peak-scope">当前范围：全部冷库 · 7 天</p>
+            </div>
+            <button id="peak-close" class="peak-close" type="button" aria-label="关闭峰段分析">×</button>
+          </header>
+
+          <div class="peak-schedule" aria-label="工作日时段划分">
+            <span class="schedule-daytype">工作日</span>
+            <div class="schedule-bar">
+              <span class="schedule-band schedule-off" style="width: 33.33%">谷</span>
+              <span class="schedule-band schedule-mid" style="width: 16.67%">平</span>
+              <span class="schedule-band schedule-on" style="width: 25%">峰</span>
+              <span class="schedule-band schedule-mid" style="width: 20.83%">平</span>
+              <span class="schedule-band schedule-off" style="width: 4.17%">谷</span>
+            </div>
+            <p class="schedule-note">
+              工作日：谷 23:00–08:00 · 平 08:00–12:00 / 18:00–23:00 · 峰 12:00–18:00。周末及节假日全谷；本数据集窗口内没有节假日。
+            </p>
+          </div>
+
+          <div class="peak-totals" aria-label="全周当前范围汇总">
+            <div><span>峰段电量</span><b id="peak-on-total">—</b><small>kWh</small></div>
+            <div><span>全周峰段占比</span><b id="peak-share-total">—</b><small>%</small></div>
+            <div><span>示意分时电费</span><b id="peak-cost-total">—</b><small>自定义费率</small></div>
+          </div>
+
+          <div class="table-wrap peak-table-wrap">
+            <table class="data-table peak-table" aria-label="全周各冷库时段电量对比">
+              <thead>
+                <tr>
+                  <th scope="col">冷库</th>
+                  <th scope="col">谷段 (kWh)</th>
+                  <th scope="col">平段 (kWh)</th>
+                  <th scope="col">峰段 (kWh)</th>
+                  <th scope="col">峰段占比</th>
+                  <th scope="col">示意电费</th>
+                </tr>
+              </thead>
+              <tbody id="peak-table-body"></tbody>
+            </table>
+          </div>
+
+          <div class="peak-notes">
+            <p>
+              <strong>费率边界：</strong>
+              这里显示的电费使用本任务自定义示意电价（谷 $0.060、平 $0.120、峰 $0.240/kWh），不是账单，也不是公开案例中的实际电价。公开案例另列示例需量费（Flat $18,550/MW、On-Peak $18,920/MW、Mid-Peak $3,630/MW）；需量费按 kW 需量计，而本数据只有小时电量 kWh，因此不计算需量费，也不把 kWh 当作瞬时功率。
+            </p>
+            <p>
+              <strong>业务背景：</strong>
+              Lineage Logistics 在 2019 Better Buildings Summit 的 “Thermal Flywheeling” 展示（Alex Woolf）描述了在高峰前预冷、在高峰时段减少制冷功率、之后再恢复的做法。本任务只量化峰段电量暴露；本数据不含库温或设备状态，故不模拟预冷、控制或优化，也不计算节能效果。
+            </p>
+            <p>
+              <strong>来源与独立性：</strong>
+              仅参考公开材料的时段结构、需量费与能量费率区别及预冷移峰业务问题；不包含其图片、代码、文案或生产数据，与 Lineage Logistics、美国能源部及 Better Buildings 项目没有隶属、委托或背书关系。数据为固定种子 12913 的合成数据。
+              <a class="source-link" href="https://betterbuildingssolutioncenter.energy.gov/sites/default/files/attachments/Lineage%20Logistics%20Presentation%20-%202019%20BB%20Summit.pdf" target="_blank" rel="noopener noreferrer">来源演示材料（PDF）</a>。
+            </p>
+          </div>
+        </div>
+      </dialog>
 
       <div id="live" class="sr-only" aria-live="polite"></div>
     </div>

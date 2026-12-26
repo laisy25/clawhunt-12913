@@ -57,6 +57,84 @@ export const METRICS = [
 
 export const METRIC_BY_KEY = Object.fromEntries(METRICS.map((metric) => [metric.key, metric]));
 
+/**
+ * The rate-window idea is grounded in the public Lineage Logistics 2019
+ * Better Buildings Summit case: weekdays have off/mid/on windows; weekends
+ * (and holidays) are off-peak all day. The dollar rates below are an
+ * explicitly illustrative local assumption, not the source's real tariff.
+ */
+export const RATE_PERIODS = {
+  off: { key: "off", label: "谷", color: "#4f7a70" },
+  mid: { key: "mid", label: "平", color: "#b18a55" },
+  on: { key: "on", label: "峰", color: "#cf607b" },
+};
+
+export const TOU_RATES_USD_PER_KWH = Object.freeze({
+  off: 0.06,
+  mid: 0.12,
+  on: 0.24,
+});
+
+/**
+ * Classify an hour bucket using the source's example weekday schedule.
+ * 23:00-08:00 off; 08:00-12:00 and 18:00-23:00 mid; 12:00-18:00 on.
+ * The source's weekend/holiday rule is represented by day_index >= 6.
+ */
+export function ratePeriodFor(dayIndex, hour) {
+  if (dayIndex >= 6) return "off";
+  if (hour >= 12 && hour < 18) return "on";
+  if (hour >= 8 && hour < 12) return "mid";
+  if (hour >= 18 && hour < 23) return "mid";
+  return "off";
+}
+
+export function ratePeriodForRow(row) {
+  return ratePeriodFor(row.day_index, row.hour);
+}
+
+/**
+ * Observational time-of-use energy summary. It never treats hourly kWh as
+ * instantaneous demand and never applies the source's demand charges.
+ */
+export function summarizePeriods(rows) {
+  let offKwh = 0;
+  let midKwh = 0;
+  let onKwh = 0;
+  let costUsd = 0;
+  for (const row of rows) {
+    const period = ratePeriodForRow(row);
+    const energy = row.energy_kwh;
+    if (period === "on") onKwh += energy;
+    else if (period === "mid") midKwh += energy;
+    else offKwh += energy;
+    costUsd += energy * TOU_RATES_USD_PER_KWH[period];
+  }
+  const totalKwh = offKwh + midKwh + onKwh;
+  return {
+    rowCount: rows.length,
+    offKwh,
+    midKwh,
+    onKwh,
+    totalKwh,
+    onSharePct: totalKwh > 0 ? (onKwh / totalKwh) * 100 : 0,
+    costUsd,
+  };
+}
+
+export function summarizePeriodsByStore(rows, stores) {
+  return stores
+    .map((store) => {
+      const storeRows = rows.filter((row) => row.store_id === store.id);
+      if (!storeRows.length) return null;
+      return {
+        storeId: store.id,
+        storeName: store.name,
+        ...summarizePeriods(storeRows),
+      };
+    })
+    .filter(Boolean);
+}
+
 export const REQUIRED_COLUMNS = [
   "date",
   "day_index",
@@ -281,6 +359,10 @@ export function formatNumber(value, decimals = 1) {
 
 export function formatMetricValue(metric, value) {
   return formatNumber(value, metric.decimals);
+}
+
+export function formatUsd(value) {
+  return `$${formatNumber(value, 2)}`;
 }
 
 export function formatThreshold(metric, value) {

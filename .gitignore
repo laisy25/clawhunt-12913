@@ -11,3 +11,6 @@ artifacts/playwright-results/
 .DS_Store
 Thumbs.db
 *.swp
+
+# Local research copy of the cited presentation (not redistributed)
+source-material/

@@ -7,12 +7,19 @@ import {
   CsvValidationError,
   METRIC_BY_KEY,
   METRICS,
+  TOU_RATES_USD_PER_KWH,
   focusRows,
   formatMetricValue,
+  formatNumber,
   formatThreshold,
+  formatUsd,
   parseCsv,
+  ratePeriodFor,
+  ratePeriodForRow,
   rowsForDay,
   summarize,
+  summarizePeriods,
+  summarizePeriodsByStore,
   valueFor,
 } from "../src/data.js";
 
@@ -129,4 +136,56 @@ test("a missing required column is rejected", () => {
   const firstLine = csvText.split(/\r?\n/)[0].replace("co2_kg", "carbon");
   const mutated = [firstLine, ...csvText.split(/\r?\n/).slice(1)].join("\n");
   assert.throws(() => parseCsv(mutated), /Missing required columns: co2_kg/);
+});
+
+test("rate periods follow the published weekday structure and all-off weekends", () => {
+  assert.equal(ratePeriodFor(1, 7), "off");
+  assert.equal(ratePeriodFor(1, 8), "mid");
+  assert.equal(ratePeriodFor(1, 11), "mid");
+  assert.equal(ratePeriodFor(1, 12), "on");
+  assert.equal(ratePeriodFor(1, 17), "on");
+  assert.equal(ratePeriodFor(1, 18), "mid");
+  assert.equal(ratePeriodFor(1, 22), "mid");
+  assert.equal(ratePeriodFor(1, 23), "off");
+  assert.equal(ratePeriodFor(6, 14), "off");
+  assert.equal(ratePeriodFor(7, 12), "off");
+  assert.equal(ratePeriodForRow({ day_index: 2, hour: 14 }), "on");
+});
+
+test("weekly peak exposure is reproducible for all stores and one focused store", () => {
+  const all = summarizePeriods(dataset.rows);
+  assert.equal(all.rowCount, 672);
+  assert.ok(Math.abs(all.offKwh - 34108.3) < 0.001);
+  assert.ok(Math.abs(all.midKwh - 19044.5) < 0.001);
+  assert.ok(Math.abs(all.onKwh - 14524.9) < 0.001);
+  assert.ok(Math.abs(all.totalKwh - 67677.7) < 0.001);
+  assert.equal(formatNumber(all.onSharePct, 1), "21.5");
+  assert.ok(
+    Math.abs(all.costUsd - (34108.3 * 0.06 + 19044.5 * 0.12 + 14524.9 * 0.24)) < 0.01,
+  );
+  assert.deepEqual(TOU_RATES_USD_PER_KWH, { off: 0.06, mid: 0.12, on: 0.24 });
+
+  const n1 = summarizePeriodsByStore(dataset.rows, dataset.stores).find(
+    (item) => item.storeId === "N1",
+  );
+  assert.ok(Math.abs(n1.offKwh - 11406.2) < 0.001);
+  assert.ok(Math.abs(n1.midKwh - 6400.5) < 0.001);
+  assert.ok(Math.abs(n1.onKwh - 4939.7) < 0.001);
+  assert.equal(formatNumber(n1.onSharePct, 1), "21.7");
+  assert.equal(formatUsd(n1.costUsd), "$2,637.96");
+});
+
+test("weekend peak exposure is zero and weekday totals add up", () => {
+  const sunday = summarizePeriods(rowsForDay(dataset.rows, "2026-03-08"));
+  assert.equal(sunday.onKwh, 0);
+  assert.equal(formatNumber(sunday.midKwh, 1), "0.0");
+  assert.equal(formatNumber(sunday.offKwh, 1), "9,150.2");
+  assert.equal(formatNumber(sunday.onSharePct, 1), "0.0");
+  assert.equal(formatNumber(sunday.costUsd, 2), "549.01");
+
+  const monday = summarizePeriods(rowsForDay(dataset.rows, "2026-03-02"));
+  assert.equal(formatNumber(monday.totalKwh, 1), "9,670.0");
+  assert.equal(formatNumber(monday.onKwh, 1), "2,853.8");
+  assert.equal(formatNumber(monday.onSharePct, 1), "29.5");
+  assert.equal(formatNumber(monday.costUsd, 2), "1,317.28");
 });

@@ -3,13 +3,19 @@ import energyCsv from "../../inputs/data/cold_chain_energy.csv?raw";
 import {
   METRICS,
   METRIC_BY_KEY,
+  RATE_PERIODS,
+  TOU_RATES_USD_PER_KWH,
   focusRows,
   formatMetricValue,
   formatNumber,
   formatThreshold,
+  formatUsd,
   parseCsv,
+  ratePeriodForRow,
   rowsForDay,
   summarize,
+  summarizePeriods,
+  summarizePeriodsByStore,
   valueFor,
 } from "./data.js";
 import { STORE_COLORS, createScene } from "./scene.js";
@@ -75,6 +81,16 @@ const dom = {
   tooltip: document.querySelector("#tooltip"),
   live: document.querySelector("#live"),
   resetView: document.querySelector("#reset-view"),
+  rateDayType: document.querySelector("#rate-daytype"),
+  peakOpen: document.querySelector("#peak-open"),
+  peakClose: document.querySelector("#peak-close"),
+  peakDialog: document.querySelector("#peak-dialog"),
+  peakScope: document.querySelector("#peak-scope"),
+  peakShareSummary: document.querySelector("#peak-share-summary"),
+  peakOnTotal: document.querySelector("#peak-on-total"),
+  peakShareTotal: document.querySelector("#peak-share-total"),
+  peakCostTotal: document.querySelector("#peak-cost-total"),
+  peakTableBody: document.querySelector("#peak-table-body"),
 };
 
 let sceneApi = null;
@@ -188,6 +204,8 @@ function handleSceneHover(payload) {
   const metric = METRIC_BY_KEY[state.metric];
   const value = valueFor(row, metric);
   const isAlert = value > state.threshold;
+  const period = RATE_PERIODS[ratePeriodForRow(row)];
+  const periodCost = row.energy_kwh * TOU_RATES_USD_PER_KWH[period.key];
   const key = `${row.date}|${row.store_id}|${row.hour}|${value}`;
 
   if (key !== lastTooltipKey) {
@@ -208,6 +226,8 @@ function handleSceneHover(payload) {
         <div><span>吞吐量</span><b>${formatNumber(row.throughput_t, 2)} t</b></div>
         <div><span>小时单耗</span><b>${formatNumber(row.unit_energy_kwh_per_t, 2)} kWh/t</b></div>
         <div><span>冷机负载率</span><b>${formatNumber(row.load_pct, 1)} %</b></div>
+        <div><span>费率时段</span><b class="period-text period-${period.key}">${period.label}</b></div>
+        <div><span>示意电费</span><b>${formatUsd(periodCost)}</b></div>
       </div>
       <div class="tooltip-flag ${isAlert ? "is-alert" : ""}">
         <span>阈值 ${escapeHtml(formatThreshold(metric, state.threshold))}</span>
@@ -312,11 +332,13 @@ function renderTable(rows, metric) {
   for (const row of rows) {
     const value = valueFor(row, metric);
     const isAlert = value > state.threshold;
+    const period = RATE_PERIODS[ratePeriodForRow(row)];
     const tr = document.createElement("tr");
     if (isAlert) tr.className = "is-alert";
     const cells = [
       row.store_id,
       String(row.hour).padStart(2, "0"),
+      period.label,
       formatMetricValue(metric, value),
       isAlert ? "超阈值" : "正常",
       formatNumber(row.energy_kwh, 1),
@@ -324,7 +346,8 @@ function renderTable(rows, metric) {
     cells.forEach((text, index) => {
       const td = document.createElement("td");
       td.textContent = text;
-      if (index === 3 && isAlert) td.className = "alert-flag";
+      if (index === 2) td.className = `period-text period-${period.key}`;
+      if (index === 4 && isAlert) td.className = "alert-flag";
       tr.append(td);
     });
     fragment.append(tr);
@@ -343,8 +366,52 @@ function announce(summary, metric) {
   }
 }
 
+function renderPeakAnalysis() {
+  const weekRows = focusRows(dataset.rows, state.focus);
+  const totals = summarizePeriods(weekRows);
+  const byStore = summarizePeriodsByStore(weekRows, dataset.stores);
+  const focusStore = state.focus
+    ? dataset.stores.find((store) => store.id === state.focus)
+    : null;
+  const scopeLabel = focusStore ? `${focusStore.id} ${focusStore.name}` : "全部冷库";
+  const dateRange = `${dataset.dates[0].date.slice(5)} — ${dataset.dates.at(-1).date.slice(5)}`;
+
+  dom.peakScope.textContent = `当前范围：${scopeLabel} · 7 天（${dateRange}）`;
+  dom.peakShareSummary.textContent = `全周峰段占比 ${formatNumber(totals.onSharePct, 1)}%`;
+  dom.peakOnTotal.textContent = formatNumber(totals.onKwh, 1);
+  dom.peakShareTotal.textContent = formatNumber(totals.onSharePct, 1);
+  dom.peakCostTotal.textContent = formatUsd(totals.costUsd);
+
+  const fragment = document.createDocumentFragment();
+  for (const item of byStore) {
+    const tr = document.createElement("tr");
+    const cells = [
+      item.storeId,
+      formatNumber(item.offKwh, 1),
+      formatNumber(item.midKwh, 1),
+      formatNumber(item.onKwh, 1),
+      `${formatNumber(item.onSharePct, 1)}%`,
+      formatUsd(item.costUsd),
+    ];
+    cells.forEach((text) => {
+      const td = document.createElement("td");
+      td.textContent = text;
+      tr.append(td);
+    });
+    tr.title = `${item.storeId} ${item.storeName}`;
+    fragment.append(tr);
+  }
+  dom.peakTableBody.replaceChildren(fragment);
+}
+
+function openPeakDialog() {
+  renderPeakAnalysis();
+  if (!dom.peakDialog.open) dom.peakDialog.showModal();
+}
+
 function sync() {
   const metric = METRIC_BY_KEY[state.metric];
+  const day = dateByValue.get(state.date);
   const dayRows = rowsForDay(dataset.rows, state.date);
   const scopedRows = focusRows(dayRows, state.focus);
   const summary = summarize(scopedRows, metric, state.threshold);
@@ -354,6 +421,8 @@ function sync() {
   updateThresholdUi(metric);
   renderKpis(summary, metric);
   renderTable(scopedRows, metric);
+  renderPeakAnalysis();
+  dom.rateDayType.textContent = day && day.dayIndex >= 6 ? "周末 · 全谷" : "工作日 · 峰段 12–18";
   announce(summary, metric);
 
   if (sceneApi) {
@@ -400,6 +469,12 @@ function wireControls() {
 
   dom.resetView.addEventListener("click", () => {
     sceneApi?.resetCamera();
+  });
+
+  dom.peakOpen.addEventListener("click", openPeakDialog);
+  dom.peakClose.addEventListener("click", () => dom.peakDialog.close());
+  dom.peakDialog.addEventListener("click", (event) => {
+    if (event.target === dom.peakDialog) dom.peakDialog.close();
   });
 
   window.addEventListener("beforeunload", () => {

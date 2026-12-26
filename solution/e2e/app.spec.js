@@ -59,6 +59,9 @@ test("latest day loads with the 3D scene and exact default KPIs", async ({ page 
   });
   await expect(page.locator("#data-table-body tr.is-alert")).toHaveCount(1);
   await expect(page.locator("#metric-note")).toHaveText("量程 0—250 kWh");
+  await expect(page.locator("#rate-daytype")).toHaveText("周末 · 全谷");
+  await expect(page.locator("#peak-share-summary")).toContainText("21.5%");
+  await expect(page.locator("#peak-open")).toBeVisible();
 
   const webgl = await page.locator("#scene canvas").evaluate((canvas) => {
     const context = canvas.getContext("webgl2") || canvas.getContext("webgl");
@@ -148,6 +151,8 @@ test("data details exposes rows and marks threshold breaches", async ({ page }) 
   await expect(page.locator("#data-details")).toHaveAttribute("open");
   await expect(page.locator("#row-count")).toHaveText("96 行");
   await expect(page.locator("#table-metric-head")).toHaveText("用电量 (kWh)");
+  await expect(page.locator("#data-details thead th")).toHaveCount(6);
+  await expect(page.locator("#data-details thead th").nth(2)).toHaveText("费率");
   await expect(page.locator("#data-table-body tr")).toHaveCount(96);
   await expect(page.locator("#data-table-body tr.is-alert")).toHaveCount(1);
 
@@ -156,6 +161,39 @@ test("data details exposes rows and marks threshold breaches", async ({ page }) 
   await expect(alert).toContainText("14");
   await expect(alert).toContainText("160.2");
   await expect(alert).toContainText("超阈值");
+});
+
+test("weekly peak analysis dialog reports reproducible store comparison", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("#stage canvas")).toBeVisible();
+  await page.waitForTimeout(500);
+
+  await page.locator("#peak-open").click();
+  await expect(page.locator("#peak-dialog")).toBeVisible();
+  await expect(page.locator("#peak-title")).toHaveText("峰段电量与分时成本");
+  await expect(page.locator("#peak-scope")).toContainText("全部冷库 · 7 天");
+  await expect(page.locator("#peak-table-body tr")).toHaveCount(4);
+  await expect(page.locator("#peak-table-body tr").nth(0)).toContainText("N1");
+  await expect(page.locator("#peak-table-body tr").nth(0)).toContainText("11,406.2");
+  await expect(page.locator("#peak-table-body tr").nth(0)).toContainText("4,939.7");
+  await expect(page.locator("#peak-on-total")).toHaveText("14,524.9");
+  await expect(page.locator("#peak-share-total")).toHaveText("21.5");
+  await expect(page.locator("#peak-cost-total")).toHaveText("$7,817.81");
+  await expect(page.locator(".peak-notes")).toContainText("需量费");
+  await expect(page.locator(".peak-notes")).toContainText("不模拟预冷");
+  await page.locator("#peak-close").click();
+  await expect(page.locator("#peak-dialog")).not.toBeVisible();
+
+  await page.locator('.day-tab[data-date="2026-03-02"]').click();
+  await expect(page.locator("#rate-daytype")).toHaveText("工作日 · 峰段 12–18");
+  await page.locator('.chip[data-store="N1"]').click();
+  await page.locator("#peak-open").click();
+  await expect(page.locator("#peak-table-body tr")).toHaveCount(1);
+  await expect(page.locator("#peak-table-body tr").nth(0)).toContainText("N1");
+  await expect(page.locator("#peak-on-total")).toHaveText("4,939.7");
+  await expect(page.locator("#peak-share-total")).toHaveText("21.7");
+  await expect(page.locator("#peak-cost-total")).toHaveText("$2,637.96");
+  await expect(page.locator("#peak-share-summary")).toContainText("21.7%");
 });
 
 test("orbit moves labels and reset returns to the saved camera", async ({ page }) => {
@@ -195,6 +233,8 @@ test("bar hover shows a tooltip and clicking the bar focuses its store", async (
   await expect(page.locator("#tooltip")).toContainText("北区急冻一库");
   await expect(page.locator("#tooltip")).toContainText("03-08 · 14:00");
   await expect(page.locator("#tooltip")).toContainText("160.2");
+  await expect(page.locator("#tooltip")).toContainText("费率时段");
+  await expect(page.locator("#tooltip")).toContainText("谷");
   await expect(page.locator("#tooltip")).toContainText("高于阈值");
 
   await page.mouse.click(650, 400);
@@ -248,6 +288,16 @@ test("narrow viewport has no horizontal overflow and keeps controls reachable", 
   await page.locator('.chip[data-store="N2"]').click();
   await expect(page.locator("#focus-state")).toHaveText("N2 已聚焦");
   await expect(page.locator("#data-table-body tr")).toHaveCount(24);
+
+  await page.locator("#peak-open").click();
+  await expect(page.locator("#peak-dialog")).toBeVisible();
+  await expect(page.locator("#peak-table-body tr")).toHaveCount(1);
+  const modalLayout = await page.evaluate(() => ({
+    viewport: window.innerWidth,
+    documentWidth: document.documentElement.scrollWidth,
+  }));
+  expect(modalLayout.documentWidth).toBeLessThanOrEqual(modalLayout.viewport);
+  await page.locator("#peak-close").click();
 });
 
 test("keyboard tab order reaches controls and slider/details keyboard actions work", async ({
@@ -323,6 +373,7 @@ test("threshold equality is strict greater-than in the rendered table", async ({
   const equalRow = page.locator("#data-table-body tr").nth(59);
   await expect(equalRow).toContainText("S1");
   await expect(equalRow).toContainText("11");
+  await expect(equalRow).toContainText("平");
   await expect(equalRow).toContainText("145.0");
   await expect(equalRow).toContainText("正常");
   await expect(equalRow).not.toHaveClass(/is-alert/);

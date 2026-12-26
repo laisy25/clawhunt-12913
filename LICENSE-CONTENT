@@ -9,9 +9,11 @@ The following original content in this package is licensed under CC BY 4.0:
 - synthetic data and data dictionaries: inputs/data/cold_chain_energy.csv,
   its derived tables, and generated metadata;
 - visual assets: inputs/reference/reference-frame.png,
+  inputs/reference/reference-analysis.png, inputs/reference/reference-weekday.png,
   inputs/reference/README.md, solution/public/favicon.svg, and
   inputs/design-tokens.json;
-- the task structure, rubric, and original UI copy.
+- the task structure, rubric, and original UI copy (including v2 peak-analysis
+  labels and original paraphrases of the cited business constraints).
 
 You are free to share and adapt this content for any purpose, including
 commercial use and AI model training, evaluation, and modification, subject
@@ -26,4 +28,7 @@ by retaining this notice and the license link.
 Scope note: source code is licensed under the MIT license in LICENSE.
 Third-party packages are covered by their own licenses; see
 THIRD_PARTY_NOTICES.md. No real production data, credentials, personal data,
-or unlicensed third-party content is included.
+or unlicensed third-party images, code, or verbatim text is included. The
+source project presentation is cited for limited business facts only and is
+not redistributed; the source deck itself is not covered by this package's
+CC BY license.

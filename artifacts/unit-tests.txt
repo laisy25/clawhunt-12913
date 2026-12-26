@@ -1,23 +1,26 @@
 
-> beiyu-cold-chain-energy-atlas@1.0.0 test
+> beiyu-cold-chain-energy-atlas@1.1.0 test
 > node --test tests/data.test.js
 
-✔ input is the complete 4 stores x 7 days x 24 hours grid (1.2946ms)
-✔ CSV field rounding is preserved as published input (0.249ms)
-✔ metric domains remain above every published value (1.3879ms)
-✔ latest day defaults: totals, peak and strict exceed count (0.3264ms)
-✔ threshold comparison is strict greater-than (0.1644ms)
-✔ focus scope filters rows used by all summary values (0.1556ms)
-✔ each metric has its own deterministic default alert counts (0.1503ms)
-✔ peak ties resolve to the earliest row in store/hour order (0.1296ms)
-✔ display formatting matches the task's observable values (13.3957ms)
-✔ an incomplete grid is rejected with an actionable error (3.6456ms)
-✔ a missing required column is rejected (0.4197ms)
-ℹ tests 11
+✔ input is the complete 4 stores x 7 days x 24 hours grid (1.3116ms)
+✔ CSV field rounding is preserved as published input (1.0365ms)
+✔ metric domains remain above every published value (0.458ms)
+✔ latest day defaults: totals, peak and strict exceed count (0.2804ms)
+✔ threshold comparison is strict greater-than (0.1771ms)
+✔ focus scope filters rows used by all summary values (0.1563ms)
+✔ each metric has its own deterministic default alert counts (0.1327ms)
+✔ peak ties resolve to the earliest row in store/hour order (0.1037ms)
+✔ display formatting matches the task's observable values (14.6673ms)
+✔ an incomplete grid is rejected with an actionable error (3.7434ms)
+✔ a missing required column is rejected (0.4789ms)
+✔ rate periods follow the published weekday structure and all-off weekends (0.1588ms)
+✔ weekly peak exposure is reproducible for all stores and one focused store (1.0142ms)
+✔ weekend peak exposure is zero and weekday totals add up (0.2243ms)
+ℹ tests 14
 ℹ suites 0
-ℹ pass 11
+ℹ pass 14
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 159.241
+ℹ duration_ms 152.1322

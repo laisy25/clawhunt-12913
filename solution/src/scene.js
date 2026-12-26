@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { CSS2DObject, CSS2DRenderer } from "three/addons/renderers/CSS2DRenderer.js";
-import { valueFor } from "./data.js";
+import { RATE_PERIODS, ratePeriodFor, valueFor } from "./data.js";
 
 export const STORE_COLORS = {
   N1: "#35c9b4",
@@ -182,6 +182,25 @@ export function createScene(container, callbacks = {}) {
     }
   }
 
+  const periodRailGeometry = new THREE.BoxGeometry(X_STEP * 0.86, 0.045, 0.15);
+  const periodRail = [];
+
+  function buildPeriodRail() {
+    for (let hour = 0; hour < 24; hour += 1) {
+      const material = new THREE.MeshBasicMaterial({
+        color: RATE_PERIODS.off.color,
+        transparent: true,
+        opacity: 0.92,
+        depthWrite: false,
+      });
+      const segment = new THREE.Mesh(periodRailGeometry, material);
+      segment.position.set((hour - 11.5) * X_STEP, 0.045, 2.98);
+      segment.renderOrder = 4;
+      scene.add(segment);
+      periodRail.push(segment);
+    }
+  }
+
   const thresholdMaterial = new THREE.MeshBasicMaterial({
     color: 0xffb562,
     transparent: true,
@@ -296,6 +315,13 @@ export function createScene(container, callbacks = {}) {
       label.classList.toggle("is-dim", Boolean(focus && focus !== storeId));
     }
 
+    if (rows[0]) {
+      const dayIndex = rows[0].day_index;
+      for (let hour = 0; hour < periodRail.length; hour += 1) {
+        periodRail[hour].material.color.set(RATE_PERIODS[ratePeriodFor(dayIndex, hour)].color);
+      }
+    }
+
     const planeY = heightFor(threshold, metric) + 0.006;
     thresholdPlane.position.y = planeY;
     thresholdBorder.position.y = planeY + 0.003;
@@ -308,6 +334,7 @@ export function createScene(container, callbacks = {}) {
   function buildStaticParts({ stores, hours }) {
     addStoreLines(stores);
     addHourLabels(hours);
+    buildPeriodRail();
     buildBars(stores);
   }
 
